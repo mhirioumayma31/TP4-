@@ -21,8 +21,19 @@ public class Partie2 {
             trieurs[i] = new Trieur("trieur-" + i, tapis);
         }
 
-        // TODO (question 6) : démarrer les camions et les trieurs, attendre la fin des camions,
-        // fermer le tapis, puis attendre la fin des trieurs.
+        for (Thread c : filsCamions) {
+            c.start();
+        }
+        for (Trieur t : trieurs) {
+            t.start();
+        }
+        for (Thread c : filsCamions) {
+            c.join();
+        }
+        tapis.fermer();
+        for (Trieur t : trieurs) {
+            t.join();
+        }
 
         int nombre = 0;
         long poids = 0;
