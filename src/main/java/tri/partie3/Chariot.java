@@ -23,7 +23,10 @@ public class Chariot extends Thread {
                 Quai arrivee = quais[hasard.nextInt(quais.length)];
                 if (depart != arrivee) {
                     Thread.sleep(hasard.nextInt(20));   // le chariot roule jusqu'au quai de départ
-                    deplacer(depart, arrivee);
+                    if (!deplacer(depart, arrivee)) {
+                        reculs++;
+                        Thread.sleep(hasard.nextInt(10));
+                    }
                 }
             }
         } catch (InterruptedException e) {
@@ -31,19 +34,30 @@ public class Chariot extends Thread {
         }
     }
 
-    /** Déplace une palette du quai de départ vers le quai d'arrivée. */
-    private void deplacer(Quai depart, Quai arrivee) throws InterruptedException {
-        depart.reserver();
-        Thread.sleep(2);              // le chariot se place devant le quai de départ
-        arrivee.reserver();
-        if (depart.getPalettes() > 0) {
-            depart.retirerPalette();
-            Thread.sleep(2);          // le chariot roule jusqu'au quai d'arrivée
-            arrivee.ajouterPalette();
-            deplacements++;
+    /** Déplace une palette. Renvoie false si un des deux quais n'a pas pu être réservé. */
+    private boolean deplacer(Quai depart, Quai arrivee) throws InterruptedException {
+        if (!depart.essayerDeReserver(20)) {
+            return false;
         }
-        arrivee.liberer();
-        depart.liberer();
+        try {
+            Thread.sleep(2);              // le chariot se place devant le quai de départ
+            if (!arrivee.essayerDeReserver(20)) {
+                return false;
+            }
+            try {
+                if (depart.getPalettes() > 0) {
+                    Thread.sleep(2);      // le chariot roule jusqu'au quai d'arrivée
+                    depart.retirerPalette();
+                    arrivee.ajouterPalette();
+                    deplacements++;
+                }
+                return true;
+            } finally {
+                arrivee.liberer();
+            }
+        } finally {
+            depart.liberer();
+        }
     }
 
     public int getDeplacements() {
