@@ -91,3 +91,21 @@ plus vite.
 <img width="1447" height="256" alt="Capture d&#39;écran 2026-12-27 215918" src="https://github.com/user-attachments/assets/e4976b6c-ab85-4604-ba94-8b75c100c82f" />
 
 <img width="805" height="177" alt="Capture d&#39;écran 2026-12-27 215927" src="https://github.com/user-attachments/assets/88b702d0-32bd-4dfa-bb1f-c57f22126d30" />
+nbr de coeurs: 8
+Avec plusieurs threads, les tranches sont calculées en même temps sur des cœurs différents. Au-delà du
+nombre de cœurs, les threads se partagent les mêmes cœurs, donc la durée ne baisse plus (la mémoire et
+la gestion des threads limitent aussi le gain).
+
+### Question 22
+
+Pour 1 000 colis le calcul est très court. Créer le pool et ses threads, soumettre les tâches et
+attendre les résultats coûte plus de temps que le calcul lui-même.
+### Question 23
+
+get() bloque jusqu'à la fin de la tâche. La tâche suivante n'est donc soumise qu'après la fin de la
+précédente : une seule tâche travaille à la fois. Il faut tout soumettre, puis appeler les get().
+
+### Question 24
+
+Les tâches ne font que lire le tableau et personne ne le modifie pendant le calcul. Chaque tâche a ses
+propres variables locales. Le tableau est rempli avant submit(), les threads voient donc ses valeurs.
