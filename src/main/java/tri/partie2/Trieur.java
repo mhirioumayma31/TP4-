@@ -1,5 +1,7 @@
 package tri.partie2;
 
+import tri.Colis;
+
 /** Un trieur prend les colis sur le tapis, un par un, jusqu'à la fin de la journée. */
 public class Trieur extends Thread {
     private final Tapis tapis;
@@ -13,7 +15,16 @@ public class Trieur extends Thread {
 
     @Override
     public void run() {
-        // TODO (question 6)
+        try {
+            Colis c = tapis.prendre();
+            while (c != null) {
+                nombre++;
+                poids += c.getPoids();
+                c = tapis.prendre();
+            }
+        } catch (InterruptedException e) {
+            System.out.println(getName() + " : interrompu");
+        }
     }
 
     public int getNombre() {
